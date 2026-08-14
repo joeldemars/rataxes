@@ -1,0 +1,123 @@
+{ config, pkgs, lib, ... }:
+
+{
+  sops = {
+    secrets = {
+      "smtp/username" = {};
+      "smtp/password" = {};
+      "searxng/environment" = {};
+      "forgejo/databasePassword" = {};
+      "grafana/environment" = {};
+      "actual/client_secret" = {
+        owner = "actual";
+        group = "actual";
+      };
+    };
+    templates."vaultwarden_smtp.env" = {
+      owner = "vaultwarden";
+      group = "vaultwarden";
+      content = ''
+        SMTP_USERNAME=${config.sops.placeholder."smtp/username"}
+        SMTP_PASSWORD=${config.sops.placeholder."smtp/password"}
+        SMTP_FROM=${config.sops.placeholder."smtp/username"}
+      '';
+    };
+  };
+
+
+  systemd.services.forgejo.unitConfig.RequireMountsFor = [ "/mnt/tub/forgejo" ];
+  services.forgejo = {
+    enable = true;
+    stateDir = "/mnt/tub/forgejo";
+    database.passwordFile = config.sops.secrets."forgejo/databasePassword".path;
+    settings = {
+      server = {
+        ROOT_URL = "https://git.joeldemars.com/";
+        HTTP_ADDR = "127.0.0.1";
+        HTTP_PORT = 3001;
+        SSH_PORT = 2222;
+        START_SSH_SERVER = true;
+      };
+      #openid = {
+      #  ENABLE_OPENID_SIGNIN = true;
+      #  ENABLE_OPENID_SIGNUP = true;
+      #  WHITELISTED_URIS = "auth.joeldemars.com";
+      #};
+      oauth2_client = {
+        ENABLE_AUTO_REGISTRATION = true;
+      };
+      service = {
+        # DISABLE_REGISTRATION = false;
+        ENABLE_INTERNAL_SIGNIN = false;
+        ALLOW_ONLY_EXTERNAL_REGISTRATION = true;
+        # SHOW_REGISTRATION_BUTTON = true;
+      };
+    };
+  };
+
+  #systemd.services.actual.serviceConfig.EnvironmentFile = config.sops.secrets."actual/environment".path;
+  systemd.services.actual.unitConfig.RequireMountsFor = [ "/mnt/tub/actual" ];
+  users.users.actual = {
+    isSystemUser = true;
+    group = "actual";
+  };
+  users.groups.actual = {};
+  services.actual = {
+    enable = true;
+    user = "actual";
+    group = "actual";
+    settings = {
+      hostname = "127.0.0.1";
+      port = 5006;
+      dataDir = "/mnt/tub/actual";
+      loginMethod = "openid";
+      allowedLoginMethods = [ "openid" ];
+      openId = {
+        discoveryURL = "https://auth.joeldemars.com";
+        client_id = "actual";
+        client_secret._secret = config.sops.secrets."actual/client_secret".path;
+        server_hostname = "https://budget.joeldemars.com";
+        authMethod = "openid";
+      };
+    };
+  };
+
+  services.searx = {
+    enable = true;
+    environmentFile = config.sops.secrets."searxng/environment".path;
+    settings = {
+      ui.query_in_title = true;
+      search.formats = [ "html" "json" ];
+    };
+  };
+
+  users.users.vaultwarden = {
+    isSystemUser = true;
+    group = "vaultwarden";
+  };
+  users.groups.vaultwarden = {};
+  systemd.services.vaultwarden.serviceConfig = {
+    User = "vaultwarden";
+    Group = "vaultwarden";
+    DynamicUser = lib.mkForce false;
+  };
+  services.vaultwarden = {
+    enable = true;
+    environmentFile = config.sops.templates."vaultwarden_smtp.env".path;
+    config = {
+      ROCKET_ADDRESS = "::1";
+      DOMAIN = "https://vault.joeldemars.com";
+      DISABLE_ADMIN_TOKEN = "true";
+      SIGNUPS_ALLOWED = "false";
+      IP_HEADER = "X-Forwarded-For";
+      SMTP_HOST = "smtp.gmail.com";
+    };
+  };
+  environment.etc."fail2ban/filter.d/vaultwarden.conf".text = ''
+    [INCLUDES]
+    before = common.conf
+    [Definition]
+    failregex = ^%(__prefix_line)s\[\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}\]\[vaultwarden::api::identity\]\[ERROR\] Username or password is incorrect\. Try again\. IP: <ADDR>\. Username: <F-USER>.*</F-USER>\.$
+    ignoreregex =
+  '';
+}
