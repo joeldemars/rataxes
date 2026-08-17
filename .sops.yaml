@@ -1,8 +1,10 @@
 keys:
   - &rataxes age1x3d366ndnx2gsq6y6z7zrvk34tw9kxlawvl642hhsrpzxfxpjajsgngqft
+  - &hummer age177vyardunw96dzd5353u76rpvd5qcz9vhc2tmzcunxfq9hw8k45ql5yf3d
 
 creation_rules:
   - path_regex: secrets\.yaml$
     key_groups:
       - age:
         - *rataxes
+        - *hummer
