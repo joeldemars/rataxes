@@ -8,6 +8,7 @@
       "authelia/forgejo_client_secret" = {};
       "authelia/actual_client_secret" = {};
       "authelia/immich_client_secret" = {};
+      "authelia/tuwunel_client_secret" = {};
       "lldap/jwt_secret" = {};
       "lldap/ldap_user_pass" = {};
     } // (lib.genAttrs [
@@ -53,6 +54,8 @@
                 custom_claims:
                   immich_role:
                     attribute: "immichrole"
+              tuwunel_policy:
+                id_token: ["email", "name", "groups", "preferred_username"]
             scopes:
               immich_scope:
                 claims:
@@ -84,6 +87,16 @@
                 claims_policy: "immich_policy"
                 token_endpoint_auth_method: "client_secret_post"
                 consent_mode: "implicit"
+              - client_id: "tuwunel"
+                client_name: "Tuwunel"
+                client_secret: "${config.sops.placeholder."authelia/tuwunel_client_secret"}"
+                claims_policy: "tuwunel_policy"
+                redirect_uris:
+                  - "https://matrix.joeldemars.com/_matrix/client/unstable/login/sso/callback/tuwunel"
+                grant_types: ["refresh_token", "authorization_code"]
+                response_modes: ["form_post"]
+                token_endpoint_auth_method: "client_secret_post"
+                consent_mode: implicit
       '';
     };
   };

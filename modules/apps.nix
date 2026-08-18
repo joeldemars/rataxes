@@ -12,6 +12,10 @@
         owner = "actual";
         group = "actual";
       };
+      "tuwunel/client_secret" = {
+        owner = "tuwunel";
+        group = "tuwunel";
+      };
     };
     templates."vaultwarden_smtp.env" = {
       owner = "vaultwarden";
@@ -120,4 +124,33 @@
     failregex = ^%(__prefix_line)s\[\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}\]\[vaultwarden::api::identity\]\[ERROR\] Username or password is incorrect\. Try again\. IP: <ADDR>\. Username: <F-USER>.*</F-USER>\.$
     ignoreregex =
   '';
+
+  # The ZFS dataset for each of the other services is mounted under /mnt/tub,
+  # but because of requirements for systemd StateDirectory, an exception is made here.
+  systemd.services.matrix-tuwunel.unitConfig.RequireMountsFor = [ "/var/lib/private/tuwunel" ];
+  services.matrix-tuwunel = {
+    enable = true;
+    stateDirectory = "tuwunel";
+    settings = {
+      global = {
+        address = [ "127.0.0.1" ];
+        port = [ 6167 ];
+        server_name = "joeldemars.com";
+        well_known = {
+          client = "https://matrix.joeldemars.com";
+          server = "matrix.joeldemars.com:443";
+        };
+        identity_provider = [
+          {
+            brand = "Authelia";
+            client_id = "tuwunel";
+            client_secret_file = config.sops.secrets."tuwunel/client_secret".path;
+            issuer_url = "https://auth.joeldemars.com";
+            callback_url = "https://matrix.joeldemars.com/_matrix/client/unstable/login/sso/callback/tuwunel";
+          }
+        ];
+        new_user_displayname_suffix = "";
+      };
+    };
+  };
 }

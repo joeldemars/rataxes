@@ -20,14 +20,14 @@
           "settings": [
             {
               "provider": "porkbun",
-              "domain": "*.joeldemars.com",
+              "domain": "joeldemars.com,*.joeldemars.com",
               "api_key": "${config.sops.placeholder."ddns-updater/api_key"}",
               "secret_api_key": "${config.sops.placeholder."ddns-updater/secret_api_key"}",
               "ip_version": "ipv4"
             },
             {
               "provider": "porkbun",
-              "domain": "*.joeldemars.com",
+              "domain": "joeldemars.com,*.joeldemars.com",
               "api_key": "${config.sops.placeholder."ddns-updater/api_key"}",
               "secret_api_key": "${config.sops.placeholder."ddns-updater/secret_api_key"}",
               "ip_version": "ipv6",
@@ -81,6 +81,10 @@
       }
     '';
     virtualHosts = {
+      "joeldemars.com" = {
+        extraConfig = "reverse_proxy /.well-known/matrix/* https://matrix.joeldemars.com";
+      };
+      "matrix.joeldemars.com".extraConfig = "import public_proxy 6167";
       "test.joeldemars.com" = {
         extraConfig = "respond {http.request.remote.host}";
       };
