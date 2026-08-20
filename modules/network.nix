@@ -109,6 +109,7 @@
       "budget.joeldemars.com".extraConfig = "import proxy 5006";
       "photos.joeldemars.com".extraConfig = "import proxy 2283";
       "status.joeldemars.com".extraConfig = "import proxy 3002";
+      "notify.joeldemars.com".extraConfig = "import proxy 3004";
     };
   };
 

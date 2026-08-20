@@ -153,4 +153,12 @@
       };
     };
   };
+
+  services.ntfy-sh = {
+    enable = true;
+    settings = {
+      base-url = "https://notify.joeldemars.com";
+      listen-http = "127.0.0.1:3004";
+    };
+  };
 }
