@@ -85,6 +85,17 @@
         extraConfig = "reverse_proxy /.well-known/matrix/* https://matrix.joeldemars.com";
       };
       "matrix.joeldemars.com".extraConfig = "import public_proxy 6167";
+      "matrix-rtc.joeldemars.com".extraConfig = ''
+        @jwt_service {
+          path /sfu/get* /healthz* /get_token*
+        }
+        handle @jwt_service {
+          import public_proxy 8081
+        }
+        handle {
+          import public_proxy 7880
+        }
+      '';
       "test.joeldemars.com" = {
         extraConfig = "respond {http.request.remote.host}";
       };
@@ -181,6 +192,6 @@
   };
 
   # Open ports in the firewall.
-  networking.firewall.allowedTCPPorts = [ 22 80 443 445 2222 ];
-  networking.firewall.allowedUDPPorts = [ 53 443 51821 ];
+  networking.firewall.allowedTCPPorts = [ 22 80 443 445 2222 7881 ];
+  networking.firewall.allowedUDPPorts = [ 53 443 7882 51821 ];
 }

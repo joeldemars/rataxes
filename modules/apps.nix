@@ -139,6 +139,7 @@
         well_known = {
           client = "https://matrix.joeldemars.com";
           server = "matrix.joeldemars.com:443";
+          livekit_url = "https://matrix-rtc.joeldemars.com";
         };
         identity_provider = [
           {
@@ -152,6 +153,30 @@
         new_user_displayname_suffix = "";
       };
     };
+  };
+
+  sops.secrets."livekit/keyFile" = {};
+  services.livekit = {
+    enable = true;
+    keyFile = config.sops.secrets."livekit/keyFile".path;
+    settings = {
+      port = 7880;
+      rtc = {
+        tcp_port = 7881;
+        udp_port = 7882;
+        use_external_ip = true;
+      };
+    };
+  };
+
+  systemd.services.lk-jwt-service.environment = {
+    LIVEKIT_FULL_ACCESS_HOMESERVERS = "joeldemars.com";
+  };
+  services.lk-jwt-service = {
+    enable = true;
+    keyFile = config.sops.secrets."livekit/keyFile".path;
+    livekitUrl = "wss://matrix-rtc.joeldemars.com";
+    port = 8081;
   };
 
   services.ntfy-sh = {
