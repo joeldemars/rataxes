@@ -144,6 +144,7 @@
         identity_provider = [
           {
             brand = "Authelia";
+            name = "Authelia";
             client_id = "tuwunel";
             client_secret_file = config.sops.secrets."tuwunel/client_secret".path;
             issuer_url = "https://auth.joeldemars.com";

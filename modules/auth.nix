@@ -65,7 +65,7 @@
                 client_name: "Forgejo"
                 client_secret: "${config.sops.placeholder."authelia/forgejo_client_secret"}"
                 redirect_uris:
-                  - "https://git.joeldemars.com/user/oauth2/authelia/callback"
+                  - "https://git.joeldemars.com/user/oauth2/Authelia/callback"
                 authorization_policy: "one_factor"
                 scopes: ["openid", "profile", "email", "groups"]
                 consent_mode: "implicit"
