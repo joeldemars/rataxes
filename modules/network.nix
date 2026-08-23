@@ -9,33 +9,7 @@
   sops = {
     secrets = {
       "wireguard/privateKey" = {};
-      "ddns-updater/api_key" = {};
-      "ddns-updater/secret_api_key" = {};
-    };
-    templates."ddns-updater-config.json" = {
-      owner = "ddns-updater";
-      group = "ddns-updater";
-      content = ''
-        {
-          "settings": [
-            {
-              "provider": "porkbun",
-              "domain": "joeldemars.com,*.joeldemars.com",
-              "api_key": "${config.sops.placeholder."ddns-updater/api_key"}",
-              "secret_api_key": "${config.sops.placeholder."ddns-updater/secret_api_key"}",
-              "ip_version": "ipv4"
-            },
-            {
-              "provider": "porkbun",
-              "domain": "joeldemars.com,*.joeldemars.com",
-              "api_key": "${config.sops.placeholder."ddns-updater/api_key"}",
-              "secret_api_key": "${config.sops.placeholder."ddns-updater/secret_api_key"}",
-              "ip_version": "ipv6",
-              "ipv6_suffix": "::c126:32e0:c60:997a/64"
-            }
-          ]
-        }
-      '';
+      "ddclient/porkbunApiKeys" = {};
     };
   };
 
@@ -173,22 +147,17 @@
     });
   };
 
-  users.users.ddns-updater = {
-    isSystemUser = true;
-    group = "ddns-updater";
-  };
-  users.groups.ddns-updater = {};
-  systemd.services.ddns-updater.serviceConfig = {
-    User = "ddns-updater";
-    Group = "ddns-updater";
-    DynamicUser = lib.mkForce false;
-  };
-  services.ddns-updater = {
+  services.ddclient = {
     enable = true;
-    environment = {
-      SERVER_ENABLED = "no";
-      CONFIG_FILEPATH = config.sops.templates."ddns-updater-config.json".path;
-    };
+    secretsFile = config.sops.secrets."ddclient/porkbunApiKeys".path;
+    domains = [
+      "joeldemars.com"
+      "*.joeldemars.com"
+    ];
+    protocol = "porkbun";
+    usev4 = "webv4, webv4=ipify-ipv4";
+    usev6 = "ifv6, ifv6=enp3s0";
+    extraConfig = "root-domain=joeldemars.com";
   };
 
   # Open ports in the firewall.
