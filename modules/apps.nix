@@ -152,6 +152,7 @@
           }
         ];
         new_user_displayname_suffix = "";
+        login_with_password = false;
       };
     };
   };
