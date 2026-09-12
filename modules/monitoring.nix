@@ -23,7 +23,8 @@
     exporters.node.enable = true;
   };
 
-  systemd.services.grafana.serviceConfig.EnvironmentFile = config.sops.secrets."grafana/environment".path;
+  systemd.services.grafana.serviceConfig.EnvironmentFile =
+    config.sops.secrets."grafana/environment".path;
   services.grafana = {
     enable = true;
     settings = {
@@ -38,5 +39,19 @@
         org_role = "Admin";
       };
     };
+    provision = {
+      enable = true;
+      dashboards.settings.providers = [
+        {
+          name = "default";
+          options.path = "/etc/grafana/dashboards";
+        }
+      ];
+    };
+  };
+
+  environment.etc."grafana/dashboards/node-exporter.json".source = pkgs.fetchurl {
+    url = "https://grafana.com/api/dashboards/1860/revisions/45/download";
+    hash = "sha256-GExrdAnzBtp1Ul13cvcZRbEM6iOtFrXXjEaY6g6lGYY=";
   };
 }
