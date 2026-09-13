@@ -2,7 +2,7 @@
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running ‘nixos-help’).
 
-{ config, pkgs, lib, ... }:
+{ config, pkgs, lib, inputs, ... }:
 
 {
   imports = [
@@ -12,6 +12,15 @@
     ./modules/monitoring.nix
     ./modules/media.nix
     ./modules/apps.nix
+  ];
+
+  nixpkgs.overlays = [
+    (final: prev: {
+      unstable = import inputs.nixpkgs-unstable {
+        inherit (final.stdenv.hostPlatform) system;
+        inherit (final) config;
+      };
+    })
   ];
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
@@ -26,7 +35,7 @@
 
   sops = {
     defaultSopsFile = ./secrets.yaml;
-    sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
+    gnupg.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
   };
 
   networking.hostId = "25b4f68c";
