@@ -70,6 +70,7 @@
           import public_proxy 7880
         }
       '';
+      "todo.joeldemars.com".extraConfig = "import proxy 3005";
       "test.joeldemars.com" = {
         extraConfig = "respond {http.request.remote.host}";
       };

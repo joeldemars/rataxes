@@ -8,6 +8,7 @@
       "searxng/environment" = {};
       "forgejo/databasePassword" = {};
       "grafana/environment" = {};
+      "vikunja/environment" = {};
       "actual/client_secret" = {
         owner = "actual";
         group = "actual";
@@ -186,6 +187,29 @@
     settings = {
       base-url = "https://notify.joeldemars.com";
       listen-http = "127.0.0.1:3004";
+    };
+  };
+
+
+  systemd.services.vikunja.unitConfig.RequireMountsFor = [ "/var/lib/private/vikunja" ];
+  services.vikunja = {
+    enable = true;
+    environmentFiles = [ config.sops.secrets."vikunja/environment".path ];
+    frontendHostname = "todo.joeldemars.com";
+    frontendScheme = "https";
+    port = 3005;
+    settings = {
+      auth = {
+        local.enabled = false;
+        openid = {
+          enabled = true;
+          providers.authelia = {
+            name = "Authelia";
+            authurl = "https://auth.joeldemars.com";
+            clientid = "vikunja";
+          };
+        };
+      };
     };
   };
 }
