@@ -89,6 +89,7 @@
 
   services.searx = {
     enable = true;
+    package = pkgs.unstable.searxng;
     environmentFile = config.sops.secrets."searxng/environment".path;
     settings = {
       ui.query_in_title = true;

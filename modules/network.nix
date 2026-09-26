@@ -95,7 +95,15 @@
       "budget.joeldemars.com".extraConfig = "import proxy 5006";
       "photos.joeldemars.com".extraConfig = "import proxy 2283";
       "status.joeldemars.com".extraConfig = "import proxy 3002";
-      "notify.joeldemars.com".extraConfig = "import proxy 3004";
+      "notify.joeldemars.com".extraConfig = ''
+        forward_auth localhost:9091 {
+          uri /api/authz/forward-auth
+        }
+        encode zstd gzip
+        reverse_proxy localhost:3004 {  # ntfy gives an error when
+          header_up -Authorization      # user doesn't exist, even
+        }                               # for world-accessible endpoints
+      '';
     };
   };
 
@@ -156,8 +164,6 @@
       "*.joeldemars.com"
     ];
     protocol = "porkbun";
-    usev4 = "webv4, webv4=ipify-ipv4";
-    usev6 = "ifv6, ifv6=enp3s0";
     extraConfig = "root-domain=joeldemars.com";
   };
 

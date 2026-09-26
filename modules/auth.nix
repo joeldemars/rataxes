@@ -153,10 +153,10 @@
         {
           domain_regex = "(media|search|git|budget|photos|notify|todo).joeldemars.com";
           policy = "bypass";
-          networks = [ "10.16.73.0/24" "fd00:1673::/64" "192.168.86.0/24" ];
+          networks = [ "10.16.73.0/24" "fd00:1673::/64" "192.168.86.0/24" "fd00::/8" ];
         }
         {
-          domain_regex = "(git|photos).joeldemars.com";
+          domain_regex = "(git|notify|photos|todo).joeldemars.com";
           policy = "one_factor";
         }
         {
