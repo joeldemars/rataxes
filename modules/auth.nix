@@ -10,6 +10,7 @@
       "authelia/immich_client_secret" = {};
       "authelia/tuwunel_client_secret" = {};
       "authelia/vikunja_client_secret" = {};
+      "authelia/librechat_client_secret" = {};
       "lldap/jwt_secret" = {};
       "lldap/ldap_user_pass" = {};
     } // (lib.genAttrs [
@@ -38,6 +39,8 @@
             user: "uid=admin,ou=people,dc=joeldemars,dc=com"
             password: "${config.sops.placeholder."lldap/ldap_user_pass"}"
             attributes:
+              given_name: "firstname"
+              family_name: "lastname"
               extra:
                 immichrole:
                   multi_valued: false
@@ -105,6 +108,13 @@
                   - "https://todo.joeldemars.com/auth/openid/authelia"
                 authorization_policy: "one_factor"
                 consent_mode: implicit
+              - client_id: "librechat"
+                client_name: "LibreChat"
+                client_secret: "${config.sops.placeholder."authelia/librechat_client_secret"}"
+                token_endpoint_auth_method: "client_secret_post"
+                redirect_uris:
+                  - "https://ai.joeldemars.com/oauth/openid/callback"
+                consent_mode: "implicit"
       '';
     };
   };
@@ -151,12 +161,12 @@
           policy = "two_factor";
         }
         {
-          domain_regex = "(media|search|git|budget|photos|notify|todo).joeldemars.com";
+          domain_regex = "(media|search|git|budget|photos|notify|todo|ai).joeldemars.com";
           policy = "bypass";
           networks = [ "10.16.73.0/24" "fd00:1673::/64" "192.168.86.0/24" "fd00::/8" ];
         }
         {
-          domain_regex = "(git|notify|photos|todo).joeldemars.com";
+          domain_regex = "(ai|git|notify|photos|todo).joeldemars.com";
           policy = "one_factor";
         }
         {

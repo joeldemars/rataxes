@@ -104,6 +104,7 @@
           header_up -Authorization      # user doesn't exist, even
         }                               # for world-accessible endpoints
       '';
+      "ai.joeldemars.com".extraConfig = "import proxy 3080";
     };
   };
 

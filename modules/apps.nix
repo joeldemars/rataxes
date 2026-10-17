@@ -9,6 +9,8 @@
       "forgejo/databasePassword" = {};
       "grafana/environment" = {};
       "vikunja/environment" = {};
+      "librechat/environment" = {};
+      "meilisearch/masterKey" = {};
       "actual/client_secret" = {
         owner = "actual";
         group = "actual";
@@ -213,4 +215,47 @@
       };
     };
   };
+
+  services.librechat = {
+    enable = true;
+    enableLocalDB = true;
+    dataDir = "/mnt/tub/librechat";
+    credentialsFile = config.sops.secrets."librechat/environment".path;
+    env = {
+      PORT = 3080;
+      ALLOW_EMAIL_LOGIN = false;
+      ALLOW_SOCIAL_LOGIN = true;
+      ALLOW_SOCIAL_REGISTRATION = true;
+      DOMAIN_CLIENT = "https://ai.joeldemars.com";
+      DOMAIN_SERVER = "https://ai.joeldemars.com";
+      OPENID_BUTTON_LABEL = "Log in with Authelia";
+      OPENID_CALLBACK_URL = "/oauth/openid/callback";
+      OPENID_CLIENT_ID = "librechat";
+      OPENID_IMAGE_URL = " https://auth.joeldemars.com/favicon.ico";
+      OPENID_ISSUER = "https://auth.joeldemars.com/.well-known/openid-configuration";
+      OPENID_SCOPE = "openid profile email";
+    };
+    meilisearch.enable = true;
+    settings = {
+      version = "1.3.12";
+      endpoints.custom = [
+        {
+          name = "DeepInfra";
+          apiKey = "\${DEEPINFRA_API_KEY}";
+          baseURL = "https://api.deepinfra.com/v1/openai";
+          models = {
+            default = [ "deepseek-ai/DeepSeek-V4.1-Flash" ];
+            fetch = true;
+          };
+          titleModel = "meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo";
+        }
+      ];
+      interface = {
+        contextUsage = true;
+        contextCost = true;
+      };
+    };
+  };
+  services.mongodb.package = pkgs.mongodb-ce;
+  services.meilisearch.masterKeyFile = config.sops.secrets."meilisearch/masterKey".path;
 }
