@@ -164,6 +164,8 @@
       "joeldemars.com"
       "*.joeldemars.com"
     ];
+    usev4 = "webv4";
+    usev6 = "disabled";
     protocol = "porkbun";
     extraConfig = "root-domain=joeldemars.com";
   };

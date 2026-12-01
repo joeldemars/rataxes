@@ -75,7 +75,7 @@
     };
   };
 
-  systemd.services.immich.unitConfig.requiresMountsFor = [ "/mnt/tub/immich" ];
+  systemd.services.immich.unitConfig.RequiresMountsFor = [ "/mnt/tub/immich" ];
   services.immich = {
     enable = true;
     package = pkgs.unstable.immich;
