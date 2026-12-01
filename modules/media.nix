@@ -78,7 +78,6 @@
   systemd.services.immich.unitConfig.RequiresMountsFor = [ "/mnt/tub/immich" ];
   services.immich = {
     enable = true;
-    package = pkgs.unstable.immich;
     host = "127.0.0.1";
     mediaLocation = "/mnt/tub/immich";
     settings = {
