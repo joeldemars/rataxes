@@ -95,6 +95,12 @@
     settings = {
       ui.query_in_title = true;
       search.formats = [ "html" "json" ];
+      use_default_settings.engines.remove = [
+        "brave"
+        "brave.images"
+        "brave.videos"
+        "brave.news"
+      ];
     };
   };
 
