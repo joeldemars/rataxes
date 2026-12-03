@@ -63,6 +63,30 @@
     };
   };
 
+  users.groups.forgejo-runner = { };
+  users.users.forgejo-runner = {
+    isSystemUser = true;
+    group = "forgejo-runner";
+  };
+  systemd.services.forgejo-runner-rataxes = {
+    serviceConfig = {
+      DynamicUser = lib.mkForce false;
+      User = lib.mkForce "forgejo-runner";
+      Group = lib.mkForce "forgejo-runner";
+    };
+  };
+  security.sudo.extraRules = [
+    {
+      users = [ "forgejo-runner" ];
+      runAs = "root";
+      commands = [
+        {
+          command = "/run/current-system/sw/bin/nixos-rebuild";
+          options = [ "NOPASSWD" ];
+        }
+      ];
+    }
+  ];
   services.forgejo-runner = {
     instances = {
       rataxes = {

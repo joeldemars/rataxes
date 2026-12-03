@@ -1,0 +1,22 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: rataxes
+    timeout-minutes: 180
+    steps:
+      - name: Clone repository
+        run: git clone --depth 1 "${{ forgejo.server_url }}/${{ forgejo.repository }}.git" .
+      - name: Switch to new configuration
+        run: |
+          /run/wrappers/bin/sudo --non-interactive \
+            /run/current-system/sw/bin/nixos-rebuild switch \
+            --flake .#rataxes --no-write-lock-file
