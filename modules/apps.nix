@@ -7,6 +7,7 @@
       "smtp/password" = {};
       "searxng/environment" = {};
       "forgejo/databasePassword" = {};
+      "forgejo/runnerToken" = {};
       "grafana/environment" = {};
       "vikunja/environment" = {};
       "librechat/environment" = {};
@@ -58,6 +59,22 @@
         ENABLE_INTERNAL_SIGNIN = false;
         ALLOW_ONLY_EXTERNAL_REGISTRATION = true;
         # SHOW_REGISTRATION_BUTTON = true;
+      };
+    };
+  };
+
+  services.forgejo-runner = {
+    instances = {
+      rataxes = {
+        enable = true;
+        secrets.server.connections."git.joeldemars.com".token_url = config.sops.secrets."forgejo/runnerToken".path;
+        settings = {
+          runner.labels = [ "rataxes:host" ];
+          server.connections."git.joeldemars.com" = {
+            url = "https://git.joeldemars.com";
+            uuid = "6172ca89-2673-4023-8c05-55a4c3dd37bd";
+          };
+        };
       };
     };
   };
