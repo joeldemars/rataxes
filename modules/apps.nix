@@ -7,7 +7,8 @@
       "smtp/password" = {};
       "searxng/environment" = {};
       "forgejo/databasePassword" = {};
-      "forgejo/runnerToken" = {};
+      "forgejo/hostRunnerToken" = {};
+      "forgejo/podmanRunnerToken" = {};
       "grafana/environment" = {};
       "vikunja/environment" = {};
       "librechat/environment" = {};
@@ -87,16 +88,30 @@
       ];
     }
   ];
+  virtualisation.podman.enable = true;
   services.forgejo-runner = {
     instances = {
       rataxes = {
         enable = true;
-        secrets.server.connections."git.joeldemars.com".token_url = config.sops.secrets."forgejo/runnerToken".path;
+        secrets.server.connections."git.joeldemars.com".token_url = config.sops.secrets."forgejo/hostRunnerToken".path;
         settings = {
           runner.labels = [ "rataxes:host" ];
           server.connections."git.joeldemars.com" = {
             url = "https://git.joeldemars.com";
             uuid = "6172ca89-2673-4023-8c05-55a4c3dd37bd";
+          };
+        };
+      };
+      podman = {
+        enable = true;
+        secrets.server.connections."git.joeldemars.com".token_url = config.sops.secrets."forgejo/podmanRunnerToken".path;
+        settings = {
+          runner.labels = [
+            "nixos:docker://docker.io/nixos/nix"
+          ];
+          server.connections."git.joeldemars.com" = {
+            url = "https://git.joeldemars.com";
+            uuid = "17e9380e-2b3c-45a4-9127-461252619b41";
           };
         };
       };
