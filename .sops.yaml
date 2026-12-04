@@ -1,6 +1,7 @@
 keys:
   - &rataxes age1x3d366ndnx2gsq6y6z7zrvk34tw9kxlawvl642hhsrpzxfxpjajsgngqft
   - &hummer age177vyardunw96dzd5353u76rpvd5qcz9vhc2tmzcunxfq9hw8k45ql5yf3d
+  - &moro age16439jmr64ccd78yvhfq2t57m8rg4zj204hstxnzl8ywj58v0h9lsq0ah42
 
 creation_rules:
   - path_regex: secrets\.yaml$
@@ -8,3 +9,4 @@ creation_rules:
       - age:
         - *rataxes
         - *hummer
+        - *moro
