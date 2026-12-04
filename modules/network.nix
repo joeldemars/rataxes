@@ -116,6 +116,13 @@
       users = [];
       dhcp.enabled = false;
       dns = {
+        bind_hosts = [
+          "127.0.0.1"
+          "192.168.86.129"
+          "10.16.73.1"
+          "::1"
+          "fd00:1673::1"
+        ];
         ratelimit = 0;
         upstream_mode = "parallel";
         upstream_dns = [

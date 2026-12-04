@@ -1,0 +1,38 @@
+name: Update flake inputs
+
+on:
+  schedule:
+    - cron: "0 6 * * 0"
+  workflow_dispatch:
+
+jobs:
+  update:
+    runs-on: nixos
+    timeout-minutes: 30
+    steps:
+      - name: Clone repository
+        run: git clone "${{ forgejo.server_url }}/${{ forgejo.repository }}.git" .
+      - name: Update flake.lock
+        run: nix --extra-experimental-features 'nix-command flakes' flake update
+      - name: Commit and push
+        id: push
+        run: |
+          set -eu
+          if git diff --quiet flake.lock; then
+            exit 0
+          fi
+          git add flake.lock
+          git -c user.name=flake-update -c user.email=flake-update@rataxes \
+            commit -m "Auto-update flake.lock"
+          git -c credential.helper='!echo username=x-access-token; echo password=$FORGEJO_TOKEN; true' \
+            push origin HEAD:main
+          echo "updated=true" >> "$FORGEJO_OUTPUT"
+      - name: Trigger deploy
+        if: steps.push.outputs.updated
+        run: |
+          curl --fail-with-body --silent --show-error \
+            --request POST \
+            --header "Authorization: token $FORGEJO_TOKEN" \
+            --header "Content-Type: application/json" \
+            --data '{"ref":"main"}' \
+            "${{ forgejo.server_url }}/api/v1/repos/${{ forgejo.repository }}/actions/workflows/deploy.yml/dispatches"
