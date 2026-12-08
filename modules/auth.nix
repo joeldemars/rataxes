@@ -119,6 +119,7 @@
     };
   };
 
+  systemd.services.lldap.unitConfig.RequireMountsFor = [ "/var/lib/lldap" ];
   services.lldap = {
     enable = true;
     environmentFile = config.sops.templates."lldap.env".path;
