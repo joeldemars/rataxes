@@ -157,6 +157,12 @@
         #  policy = "deny";
         #}
         {
+          domain = "notify.joeldemars.com";
+          resources = "^/_matrix/push/v1/notify$";
+          methods = [ "GET" ];
+          policy = "bypass";
+        }
+        {
           domain_regex = "(dns|ldap|status|vault).joeldemars.com";
           subject = "group:admin";
           policy = "two_factor";
