@@ -105,6 +105,15 @@
         }                               # for world-accessible endpoints
       '';
       "ai.joeldemars.com".extraConfig = "import proxy 3080";
+      "pdf.joeldemars.com".extraConfig = ''
+        forward_auth localhost:9091 {
+          uri /api/authz/forward-auth
+        }
+        encode zstd gzip
+        root * ${pkgs.bentopdf}
+        try_files {path} /index.html
+        file_server
+      '';
     };
   };
 
