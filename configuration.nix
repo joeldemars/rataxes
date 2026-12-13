@@ -47,8 +47,11 @@
   # Define a user account. Don't forget to set a password with ‘passwd’.
   users.users.rataxes = {
     isNormalUser = true;
-    description = "Lord Rataxes";
     extraGroups = [ "networkmanager" "wheel" ];
+    openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEIlqeEh3d1NErle3vy2AZzSCCdGy+R3GOsD+wOeQrgd hummer"
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIX1fhZ1ZGtppdNhWGEXwcuvQoWs8Nlllj+U3sMbRs9L moro"
+    ];
     packages = with pkgs; [];
   };
 
@@ -63,7 +66,13 @@
   ];
 
   # Enable the OpenSSH daemon.
-  services.openssh.enable = true;
+  services.openssh = {
+    enable = true;
+    settings = {
+      PasswordAuthentication = false;
+      PermitRootLogin = "no";
+    };
+  };
 
   # This value determines the NixOS release from which the default
   # settings for stateful data, like file locations and database versions

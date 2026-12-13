@@ -147,6 +147,7 @@
           "2620:fe::9"
           "2620:fe::fe"
         ];
+        hostsfile_enabled = false;
       };
       tls = {
         enabled = false;
@@ -156,8 +157,12 @@
         ||joeldemars.com^$client=10.16.73.0/24|fd00:1673::/64,dnsrewrite=NOERROR;A;10.16.73.1
         ||joeldemars.com^$client=10.16.73.0/24|fd00:1673::/64,dnsrewrite=NOERROR;AAAA;fd00:1673::1
       '';
+      hostname_rewrite = pkgs.writeText "wireguard-hostname-rewrite.txt" ''
+        rataxes^$client=10.16.73.0/24|fd00:1673::/64,dnsrewrite=NOERROR;A;10.16.73.1
+        rataxes^$client=10.16.73.0/24|fd00:1673::/64,dnsrewrite=NOERROR;AAAA;fd00:1673::1
+      '';
     in {
-      filtering.safe_fs_patterns = [ domain_rewrite ];
+      filtering.safe_fs_patterns = [ domain_rewrite hostname_rewrite ];
       filters = [
         {
           name = "AdGuard DNS filter";
@@ -167,6 +172,11 @@
         {
           name = "WireGuard domain rewrite";
           url = domain_rewrite;
+          enabled = true;
+        }
+        {
+          name = "WireGuard hostname rewrite";
+          url = hostname_rewrite;
           enabled = true;
         }
       ];
