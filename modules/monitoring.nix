@@ -29,8 +29,9 @@
     enable = true;
     settings = {
       server = {
-        http_addr = "127.0.0.1";
-        http_port = 3002;
+        protocol = "socket";
+        socket = "/run/grafana/grafana.sock";
+        socket_mode = "0660";
         domain = "status.joeldemars.com";
       };
       security.secret_key = "$__env{SECRET_KEY}";

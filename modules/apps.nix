@@ -42,8 +42,9 @@
     settings = {
       server = {
         ROOT_URL = "https://git.joeldemars.com/";
-        HTTP_ADDR = "127.0.0.1";
-        HTTP_PORT = 3001;
+        PROTOCOL = "http+unix";
+        HTTP_ADDR = "/run/forgejo/forgejo.sock";
+        UNIX_SOCKET_PERMISSION = "660";
         SSH_PORT = 2222;
         START_SSH_SERVER = true;
       };
@@ -198,8 +199,7 @@
     stateDirectory = "tuwunel";
     settings = {
       global = {
-        address = [ "127.0.0.1" ];
-        port = [ 6167 ];
+        unix_socket_path = "/run/tuwunel/tuwunel.sock";
         server_name = "joeldemars.com";
         well_known = {
           client = "https://matrix.joeldemars.com";

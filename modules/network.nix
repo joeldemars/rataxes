@@ -33,20 +33,28 @@
   # Enable the OpenSSH daemon.
   services.openssh.enable = true;
 
+  users.users.caddy.extraGroups = [ "authelia-main" "forgejo" "grafana" "tuwunel" ];
+
   services.caddy = {
     enable = true;
-    globalConfig = ''
-      servers {
-        # trusted_proxies static private_ranges
-      }
-    '';
+    enableReload = false;
+    globalConfig = "admin off";
     extraConfig = ''
+      (headers) {
+        header {
+          Strict-Transport-Security "max-age=31536000; includeSubDomains"
+          X-Content-Type-Options "nosniff"
+          Referrer-Policy "strict-origin-when-cross-origin"
+          -Server
+        }
+      }
       (public_proxy) {
         encode zstd gzip
-        reverse_proxy localhost:{args[0]}
+        import headers
+        reverse_proxy {args[0]}
       }
       (proxy) {
-        forward_auth localhost:9091 {
+        forward_auth unix//run/authelia-main/authelia.sock {
           uri /api/authz/forward-auth
           header_up -Remote-User
           copy_headers Remote-User Remote-Groups Remote-Name Remote-Email
@@ -56,57 +64,62 @@
     '';
     virtualHosts = {
       "joeldemars.com" = {
-        extraConfig = "reverse_proxy /.well-known/matrix/* https://matrix.joeldemars.com";
+        extraConfig = ''
+          import headers
+          reverse_proxy /.well-known/matrix/* https://matrix.joeldemars.com
+        '';
       };
-      "matrix.joeldemars.com".extraConfig = "import public_proxy 6167";
+      "matrix.joeldemars.com".extraConfig = "import public_proxy unix//run/tuwunel/tuwunel.sock";
       "matrix-rtc.joeldemars.com".extraConfig = ''
         @jwt_service {
           path /sfu/get* /healthz* /get_token*
         }
         handle @jwt_service {
-          import public_proxy 8081
+          import public_proxy 127.0.0.1:8081
         }
         handle {
-          import public_proxy 7880
+          import public_proxy 127.0.0.1:7880
         }
       '';
-      "todo.joeldemars.com".extraConfig = "import proxy 3005";
+      "todo.joeldemars.com".extraConfig = "import proxy 127.0.0.1:3005";
       "test.joeldemars.com" = {
         extraConfig = "respond {http.request.remote.host}";
       };
       "auth.joeldemars.com" = {
-        extraConfig = "import public_proxy 9091";
+        extraConfig = "import public_proxy unix//run/authelia-main/authelia.sock";
       };
       "ldap.joeldemars.com" = {
-        extraConfig = "import proxy 17170";
+        extraConfig = "import proxy 127.0.0.1:17170";
       };
       "dns.joeldemars.com" = {
-        extraConfig = "import proxy 3000";
+        extraConfig = "import proxy 127.0.0.1:3000";
       };
-      "search.joeldemars.com".extraConfig = "import proxy 8888";
+      "search.joeldemars.com".extraConfig = "import proxy 127.0.0.1:8888";
       "vault.joeldemars.com".extraConfig = ''
-        forward_auth /admin* localhost:9091 {
+        forward_auth /admin* unix//run/authelia-main/authelia.sock {
           uri /api/authz/forward-auth
         }
-        import public_proxy 8000
+        import public_proxy 127.0.0.1:8000
       '';
-      "media.joeldemars.com".extraConfig = "import proxy 8096";
-      "git.joeldemars.com".extraConfig = "import proxy 3001";
-      "budget.joeldemars.com".extraConfig = "import proxy 5006";
-      "photos.joeldemars.com".extraConfig = "import proxy 2283";
-      "status.joeldemars.com".extraConfig = "import proxy 3002";
+      "media.joeldemars.com".extraConfig = "import proxy 127.0.0.1:8096";
+      "git.joeldemars.com".extraConfig = "import proxy unix//run/forgejo/forgejo.sock";
+      "budget.joeldemars.com".extraConfig = "import proxy 127.0.0.1:5006";
+      "photos.joeldemars.com".extraConfig = "import proxy 127.0.0.1:2283";
+      "status.joeldemars.com".extraConfig = "import proxy unix//run/grafana/grafana.sock";
       "notify.joeldemars.com".extraConfig = ''
-        forward_auth localhost:9091 {
+        import headers
+        forward_auth unix//run/authelia-main/authelia.sock {
           uri /api/authz/forward-auth
         }
         encode zstd gzip
-        reverse_proxy localhost:3004 {  # ntfy gives an error when
+        reverse_proxy 127.0.0.1:3004 {  # ntfy gives an error when
           header_up -Authorization      # user doesn't exist, even
         }                               # for world-accessible endpoints
       '';
-      "ai.joeldemars.com".extraConfig = "import proxy 3080";
+      "ai.joeldemars.com".extraConfig = "import proxy 127.0.0.1:3080";
       "pdf.joeldemars.com".extraConfig = ''
-        forward_auth localhost:9091 {
+        import headers
+        forward_auth unix//run/authelia-main/authelia.sock {
           uri /api/authz/forward-auth
         }
         encode zstd gzip

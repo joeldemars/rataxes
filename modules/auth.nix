@@ -144,6 +144,7 @@
     settingsFiles = [ config.sops.templates."authelia-ldap-smtp-oidc.yaml".path ];
     settings = {
       theme = "auto";
+      server.address = "unix:///run/authelia-main/authelia.sock?umask=0117";
       access_control.rules = [
         #{
         #  domain = "vault.joeldemars.com";
@@ -208,6 +209,11 @@
       ];
       storage.local.path = "/var/lib/authelia-main/db.sqlite3";
     };
+  };
+
+  systemd.services.authelia-main.serviceConfig = {
+    RuntimeDirectory = "authelia-main";
+    RuntimeDirectoryMode = "0750";
   };
 
   services.fail2ban = {
