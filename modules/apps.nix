@@ -175,7 +175,7 @@
     enable = true;
     environmentFile = config.sops.templates."vaultwarden_smtp.env".path;
     config = {
-      ROCKET_ADDRESS = "::1";
+      ROCKET_ADDRESS = "127.0.0.1";
       DOMAIN = "https://vault.joeldemars.com";
       DISABLE_ADMIN_TOKEN = "true";
       SIGNUPS_ALLOWED = "false";
@@ -283,6 +283,7 @@
     dataDir = "/mnt/tub/librechat";
     credentialsFile = config.sops.secrets."librechat/environment".path;
     env = {
+      HOST = "127.0.0.1";
       PORT = 3080;
       ALLOW_EMAIL_LOGIN = false;
       ALLOW_SOCIAL_LOGIN = true;
