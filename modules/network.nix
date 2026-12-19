@@ -127,6 +127,16 @@
         try_files {path} /index.html
         file_server
       '';
+      "chat.joeldemars.com".extraConfig = ''
+        import headers
+        forward_auth unix//run/authelia-main/authelia.sock {
+          uri /api/authz/forward-auth
+        }
+        encode zstd gzip
+        root * ${pkgs.cinny}
+        try_files {path} /index.html
+        file_server
+      '';
     };
   };
 

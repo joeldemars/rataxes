@@ -169,12 +169,12 @@
           policy = "two_factor";
         }
         {
-          domain_regex = "(media|search|git|budget|photos|notify|todo|ai|pdf).joeldemars.com";
+          domain_regex = "(media|search|git|budget|photos|notify|todo|ai|pdf|chat).joeldemars.com";
           policy = "bypass";
           networks = [ "10.16.73.0/24" "fd00:1673::/64" "192.168.86.0/24" "fd00::/8" ];
         }
         {
-          domain_regex = "(ai|git|notify|photos|todo|pdf).joeldemars.com";
+          domain_regex = "(ai|git|notify|photos|todo|pdf|chat).joeldemars.com";
           policy = "one_factor";
         }
         {
@@ -194,11 +194,6 @@
           domain = "ldap.joeldemars.com";
           policy = "bypass";
           networks = [ "192.168.86.0/24" "10.16.73.0/24" "fd00:1673::/64" ];
-        }
-        {
-          domain = "dns.joeldemars.com";
-          policy = "bypass";
-          networks = [ "10.16.73.0/24" ];
         }
       ];
       session.cookies = [
