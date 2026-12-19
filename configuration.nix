@@ -51,6 +51,7 @@
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEIlqeEh3d1NErle3vy2AZzSCCdGy+R3GOsD+wOeQrgd hummer"
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIX1fhZ1ZGtppdNhWGEXwcuvQoWs8Nlllj+U3sMbRs9L moro"
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJont5r2WcqV/oAuZvPO0qygfQMjtMOI8hPuedmGzXqE zazu"
     ];
     packages = with pkgs; [];
   };
