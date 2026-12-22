@@ -1,18 +1,23 @@
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 
 {
   sops = {
     secrets = {
-      "smtp/username" = {};
-      "smtp/password" = {};
-      "searxng/environment" = {};
-      "forgejo/databasePassword" = {};
-      "forgejo/hostRunnerToken" = {};
-      "forgejo/podmanRunnerToken" = {};
-      "grafana/environment" = {};
-      "vikunja/environment" = {};
-      "librechat/environment" = {};
-      "meilisearch/masterKey" = {};
+      "smtp/username" = { };
+      "smtp/password" = { };
+      "searxng/environment" = { };
+      "forgejo/databasePassword" = { };
+      "forgejo/hostRunnerToken" = { };
+      "forgejo/podmanRunnerToken" = { };
+      "grafana/environment" = { };
+      "vikunja/environment" = { };
+      "librechat/environment" = { };
+      "meilisearch/masterKey" = { };
       "actual/client_secret" = {
         owner = "actual";
         group = "actual";
@@ -21,6 +26,7 @@
         owner = "tuwunel";
         group = "tuwunel";
       };
+      "firefox-syncserver/environment" = { };
     };
     templates."vaultwarden_smtp.env" = {
       owner = "vaultwarden";
@@ -32,7 +38,6 @@
       '';
     };
   };
-
 
   systemd.services.forgejo.unitConfig.RequireMountsFor = [ "/mnt/tub/forgejo" ];
   services.forgejo = {
@@ -94,7 +99,8 @@
     instances = {
       rataxes = {
         enable = true;
-        secrets.server.connections."git.joeldemars.com".token_url = config.sops.secrets."forgejo/hostRunnerToken".path;
+        secrets.server.connections."git.joeldemars.com".token_url =
+          config.sops.secrets."forgejo/hostRunnerToken".path;
         settings = {
           runner.labels = [ "rataxes:host" ];
           server.connections."git.joeldemars.com" = {
@@ -105,7 +111,8 @@
       };
       podman = {
         enable = true;
-        secrets.server.connections."git.joeldemars.com".token_url = config.sops.secrets."forgejo/podmanRunnerToken".path;
+        secrets.server.connections."git.joeldemars.com".token_url =
+          config.sops.secrets."forgejo/podmanRunnerToken".path;
         settings = {
           runner.labels = [
             "nixos:docker://docker.io/nixos/nix"
@@ -125,7 +132,7 @@
     isSystemUser = true;
     group = "actual";
   };
-  users.groups.actual = {};
+  users.groups.actual = { };
   services.actual = {
     enable = true;
     user = "actual";
@@ -151,7 +158,10 @@
     environmentFile = config.sops.secrets."searxng/environment".path;
     settings = {
       ui.query_in_title = true;
-      search.formats = [ "html" "json" ];
+      search.formats = [
+        "html"
+        "json"
+      ];
       use_default_settings.engines.remove = [
         "brave"
         "brave.images"
@@ -165,7 +175,7 @@
     isSystemUser = true;
     group = "vaultwarden";
   };
-  users.groups.vaultwarden = {};
+  users.groups.vaultwarden = { };
   systemd.services.vaultwarden.serviceConfig = {
     User = "vaultwarden";
     Group = "vaultwarden";
@@ -222,7 +232,7 @@
     };
   };
 
-  sops.secrets."livekit/keyFile" = {};
+  sops.secrets."livekit/keyFile" = { };
   services.livekit = {
     enable = true;
     keyFile = config.sops.secrets."livekit/keyFile".path;
@@ -253,7 +263,6 @@
       listen-http = "127.0.0.1:3004";
     };
   };
-
 
   systemd.services.vikunja.unitConfig.RequireMountsFor = [ "/var/lib/private/vikunja" ];
   services.vikunja = {
@@ -320,4 +329,15 @@
   };
   services.mongodb.package = pkgs.mongodb-ce;
   services.meilisearch.masterKeyFile = config.sops.secrets."meilisearch/masterKey".path;
+
+  services.firefox-syncserver = {
+    enable = true;
+    singleNode = {
+      enable = true;
+      url = "https://ffsync.joeldemars.com";
+    };
+    secrets = config.sops.secrets."firefox-syncserver/environment".path;
+    database.type = "postgresql";
+    settings.port = 5000;
+  };
 }

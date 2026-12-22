@@ -137,6 +137,7 @@
         try_files {path} /index.html
         file_server
       '';
+      "ffsync.joeldemars.com".extraConfig = "import proxy 127.0.0.1:5000";
     };
   };
 
