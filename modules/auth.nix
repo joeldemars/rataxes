@@ -164,7 +164,7 @@
           policy = "bypass";
         }
         {
-          domain_regex = "(dns|ldap|status|vault).joeldemars.com";
+          domain_regex = "(dns|users|status|vault).joeldemars.com";
           subject = "group:admin";
           policy = "two_factor";
         }
@@ -191,7 +191,7 @@
           policy = "two_factor";
         }
         {
-          domain = "ldap.joeldemars.com";
+          domain = "users.joeldemars.com";
           policy = "bypass";
           networks = [ "192.168.86.0/24" "10.16.73.0/24" "fd00:1673::/64" ];
         }

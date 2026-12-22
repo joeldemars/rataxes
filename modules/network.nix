@@ -1,4 +1,9 @@
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 
 {
   boot.kernel.sysctl = {
@@ -8,14 +13,18 @@
 
   sops = {
     secrets = {
-      "wireguard/privateKey" = {};
-      "ddclient/porkbunApiKeys" = {};
+      "wireguard/privateKey" = { };
+      "ddclient/porkbunApiKeys" = { };
+      "acme/environment" = { };
     };
   };
 
   networking.wireguard.interfaces = {
     wg0 = {
-      ips = [ "10.16.73.1/24" "fd00:1673::1/64" ];
+      ips = [
+        "10.16.73.1/24"
+        "fd00:1673::1/64"
+      ];
       listenPort = 51821;
       privateKeyFile = config.sops.secrets."wireguard/privateKey".path;
       postSetup = "${pkgs.wireguard-tools}/bin/wg addconf wg0 /mnt/tub/wireguard/peers.conf";
@@ -33,14 +42,20 @@
   # Enable the OpenSSH daemon.
   services.openssh.enable = true;
 
-  users.users.caddy.extraGroups = [ "authelia-main" "forgejo" "grafana" "tuwunel" ];
+  users.users.caddy.extraGroups = [
+    "acme"
+    "authelia-main"
+    "forgejo"
+    "grafana"
+    "tuwunel"
+  ];
 
   services.caddy = {
     enable = true;
-    enableReload = false;
-    globalConfig = "admin off";
     extraConfig = ''
-      (headers) {
+      (common) {
+        tls /var/lib/acme/joeldemars.com/fullchain.pem /var/lib/acme/joeldemars.com/key.pem
+        encode zstd gzip
         header {
           Strict-Transport-Security "max-age=31536000; includeSubDomains"
           X-Content-Type-Options "nosniff"
@@ -48,96 +63,69 @@
           -Server
         }
       }
+      (auth) {
+        forward_auth {args[0]} unix//run/authelia-main/authelia.sock {
+          uri /api/authz/forward-auth
+          copy_headers Remote-User Remote-Groups Remote-Name Remote-Email
+        }
+      }
       (public_proxy) {
-        encode zstd gzip
-        import headers
+        import common
         reverse_proxy {args[0]}
       }
       (proxy) {
-        forward_auth unix//run/authelia-main/authelia.sock {
-          uri /api/authz/forward-auth
-          header_up -Remote-User
-          copy_headers Remote-User Remote-Groups Remote-Name Remote-Email
-        }
+        import auth *
         import public_proxy {args[0]}
+      }
+      (static) {
+        import common
+        import auth *
+        root * {args[0]}
+        try_files {path} /index.html
+        file_server
       }
     '';
     virtualHosts = {
-      "joeldemars.com" = {
-        extraConfig = ''
-          import headers
-          reverse_proxy /.well-known/matrix/* https://matrix.joeldemars.com
-        '';
-      };
+      "joeldemars.com".extraConfig = ''
+        import common
+        reverse_proxy /.well-known/matrix/* https://matrix.joeldemars.com
+      '';
+      "ai.joeldemars.com".extraConfig = "import proxy 127.0.0.1:3080";
+      "auth.joeldemars.com".extraConfig = "import public_proxy unix//run/authelia-main/authelia.sock";
+      "budget.joeldemars.com".extraConfig = "import proxy 127.0.0.1:5006";
+      "chat.joeldemars.com".extraConfig = "import static ${pkgs.cinny}";
+      "dns.joeldemars.com".extraConfig = "import proxy 127.0.0.1:3000";
+      "ffsync.joeldemars.com".extraConfig = "import proxy 127.0.0.1:5000";
+      "git.joeldemars.com".extraConfig = "import proxy unix//run/forgejo/forgejo.sock";
       "matrix.joeldemars.com".extraConfig = "import public_proxy unix//run/tuwunel/tuwunel.sock";
       "matrix-rtc.joeldemars.com".extraConfig = ''
-        @jwt_service {
-          path /sfu/get* /healthz* /get_token*
-        }
+        import common
+        @jwt_service path /sfu/get* /healthz* /get_token*
         handle @jwt_service {
-          import public_proxy 127.0.0.1:8081
+          reverse_proxy 127.0.0.1:8081
         }
         handle {
-          import public_proxy 127.0.0.1:7880
+          reverse_proxy 127.0.0.1:7880
         }
-      '';
-      "todo.joeldemars.com".extraConfig = "import proxy 127.0.0.1:3005";
-      "test.joeldemars.com" = {
-        extraConfig = "respond {http.request.remote.host}";
-      };
-      "auth.joeldemars.com" = {
-        extraConfig = "import public_proxy unix//run/authelia-main/authelia.sock";
-      };
-      "ldap.joeldemars.com" = {
-        extraConfig = "import proxy 127.0.0.1:17170";
-      };
-      "dns.joeldemars.com" = {
-        extraConfig = "import proxy 127.0.0.1:3000";
-      };
-      "search.joeldemars.com".extraConfig = "import proxy 127.0.0.1:8888";
-      "vault.joeldemars.com".extraConfig = ''
-        forward_auth /admin* unix//run/authelia-main/authelia.sock {
-          uri /api/authz/forward-auth
-        }
-        import public_proxy 127.0.0.1:8000
       '';
       "media.joeldemars.com".extraConfig = "import proxy 127.0.0.1:8096";
-      "git.joeldemars.com".extraConfig = "import proxy unix//run/forgejo/forgejo.sock";
-      "budget.joeldemars.com".extraConfig = "import proxy 127.0.0.1:5006";
-      "photos.joeldemars.com".extraConfig = "import proxy 127.0.0.1:2283";
-      "status.joeldemars.com".extraConfig = "import proxy unix//run/grafana/grafana.sock";
       "notify.joeldemars.com".extraConfig = ''
-        import headers
-        forward_auth unix//run/authelia-main/authelia.sock {
-          uri /api/authz/forward-auth
-        }
-        encode zstd gzip
+        import common
+        import auth *
         reverse_proxy 127.0.0.1:3004 {  # ntfy gives an error when
           header_up -Authorization      # user doesn't exist, even
         }                               # for world-accessible endpoints
       '';
-      "ai.joeldemars.com".extraConfig = "import proxy 127.0.0.1:3080";
-      "pdf.joeldemars.com".extraConfig = ''
-        import headers
-        forward_auth unix//run/authelia-main/authelia.sock {
-          uri /api/authz/forward-auth
-        }
-        encode zstd gzip
-        root * ${pkgs.bentopdf}
-        try_files {path} /index.html
-        file_server
+      "pdf.joeldemars.com".extraConfig = "import static ${pkgs.bentopdf}";
+      "photos.joeldemars.com".extraConfig = "import proxy 127.0.0.1:2283";
+      "search.joeldemars.com".extraConfig = "import proxy 127.0.0.1:8888";
+      "status.joeldemars.com".extraConfig = "import proxy unix//run/grafana/grafana.sock";
+      "todo.joeldemars.com".extraConfig = "import proxy 127.0.0.1:3005";
+      "users.joeldemars.com".extraConfig = "import proxy 127.0.0.1:17170";
+      "vault.joeldemars.com".extraConfig = ''
+        import auth /admin*
+        import public_proxy 127.0.0.1:8000
       '';
-      "chat.joeldemars.com".extraConfig = ''
-        import headers
-        forward_auth unix//run/authelia-main/authelia.sock {
-          uri /api/authz/forward-auth
-        }
-        encode zstd gzip
-        root * ${pkgs.cinny}
-        try_files {path} /index.html
-        file_server
-      '';
-      "ffsync.joeldemars.com".extraConfig = "import proxy 127.0.0.1:5000";
     };
   };
 
@@ -146,7 +134,7 @@
     mutableSettings = false;
     settings = {
       http.doh.insecure_enabled = true;
-      users = [];
+      users = [ ];
       dhcp.enabled = false;
       dns = {
         bind_hosts = [
@@ -176,35 +164,42 @@
       tls = {
         enabled = false;
       };
-    } // (let
-      domain_rewrite = pkgs.writeText "wireguard-domain-rewrite.txt" ''
-        ||joeldemars.com^$client=10.16.73.0/24|fd00:1673::/64,dnsrewrite=NOERROR;A;10.16.73.1
-        ||joeldemars.com^$client=10.16.73.0/24|fd00:1673::/64,dnsrewrite=NOERROR;AAAA;fd00:1673::1
-      '';
-      hostname_rewrite = pkgs.writeText "wireguard-hostname-rewrite.txt" ''
-        rataxes^$client=10.16.73.0/24|fd00:1673::/64,dnsrewrite=NOERROR;A;10.16.73.1
-        rataxes^$client=10.16.73.0/24|fd00:1673::/64,dnsrewrite=NOERROR;AAAA;fd00:1673::1
-      '';
-    in {
-      filtering.safe_fs_patterns = [ domain_rewrite hostname_rewrite ];
-      filters = [
-        {
-          name = "AdGuard DNS filter";
-          url = "https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt";
-          enabled = true;
-        }
-        {
-          name = "WireGuard domain rewrite";
-          url = domain_rewrite;
-          enabled = true;
-        }
-        {
-          name = "WireGuard hostname rewrite";
-          url = hostname_rewrite;
-          enabled = true;
-        }
-      ];
-    });
+    }
+    // (
+      let
+        domain_rewrite = pkgs.writeText "wireguard-domain-rewrite.txt" ''
+          ||joeldemars.com^$client=10.16.73.0/24|fd00:1673::/64,dnsrewrite=NOERROR;A;10.16.73.1
+          ||joeldemars.com^$client=10.16.73.0/24|fd00:1673::/64,dnsrewrite=NOERROR;AAAA;fd00:1673::1
+        '';
+        hostname_rewrite = pkgs.writeText "wireguard-hostname-rewrite.txt" ''
+          rataxes^$client=10.16.73.0/24|fd00:1673::/64,dnsrewrite=NOERROR;A;10.16.73.1
+          rataxes^$client=10.16.73.0/24|fd00:1673::/64,dnsrewrite=NOERROR;AAAA;fd00:1673::1
+        '';
+      in
+      {
+        filtering.safe_fs_patterns = [
+          domain_rewrite
+          hostname_rewrite
+        ];
+        filters = [
+          {
+            name = "AdGuard DNS filter";
+            url = "https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt";
+            enabled = true;
+          }
+          {
+            name = "WireGuard domain rewrite";
+            url = domain_rewrite;
+            enabled = true;
+          }
+          {
+            name = "WireGuard hostname rewrite";
+            url = hostname_rewrite;
+            enabled = true;
+          }
+        ];
+      }
+    );
   };
 
   services.ddclient = {
@@ -220,7 +215,29 @@
     extraConfig = "root-domain=joeldemars.com";
   };
 
+  security.acme = {
+    acceptTerms = true;
+    certs."joeldemars.com" = {
+      environmentFile = config.sops.secrets."acme/environment".path;
+      dnsProvider = "porkbun";
+      reloadServices = [ "caddy.service" ];
+      extraDomainNames = [ "*.joeldemars.com" ];
+    };
+  };
+
   # Open ports in the firewall.
-  networking.firewall.allowedTCPPorts = [ 22 80 443 445 2222 7881 ];
-  networking.firewall.allowedUDPPorts = [ 53 443 7882 51821 ];
+  networking.firewall.allowedTCPPorts = [
+    22
+    80
+    443
+    445
+    2222
+    7881
+  ];
+  networking.firewall.allowedUDPPorts = [
+    53
+    443
+    7882
+    51821
+  ];
 }
